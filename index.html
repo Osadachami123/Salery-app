@@ -104,6 +104,37 @@ body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;min-h
 #toast.show{opacity:1;}
 input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.8);cursor:pointer;}
 input[type="date"]{color-scheme:dark;}
+
+/* ===== MONTHLY TAB ===== */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.mini-stat{background:var(--card);border:1px solid var(--bdr);border-radius:20px;padding:14px 16px;}
+.mini-stat .ml{font-size:.62rem;font-weight:600;color:var(--mu);letter-spacing:.05em;margin-bottom:6px;}
+.mini-stat .mv{font-family:'DM Mono',monospace;font-size:1.05rem;font-weight:500;color:var(--ac2);}
+.mini-stat .ms{font-size:.66rem;color:var(--mu);margin-top:4px;}
+.chart-card{background:var(--card);border:1px solid var(--bdr);border-radius:24px;padding:18px 14px 12px;margin-bottom:18px;}
+.chart-title{font-size:.68rem;font-weight:600;color:var(--mu);margin:0 4px 14px;letter-spacing:.05em;}
+.bar-chart{display:flex;gap:5px;align-items:flex-end;}
+.bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;}
+.bar-area{height:130px;width:100%;display:flex;align-items:flex-end;justify-content:center;}
+.bar{position:relative;width:100%;max-width:24px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--ac),#8b5cf6);min-height:4px;transition:height .5s ease;}
+.bar.current{background:linear-gradient(180deg,var(--green),#059669);}
+.bar.empty{background:var(--bdr);}
+.bar .bv{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:.55rem;color:var(--sm);font-family:'DM Mono',monospace;white-space:nowrap;}
+.bar-lbl{font-size:.58rem;color:var(--mu);margin-top:7px;}
+.month-card{background:var(--card);border:1px solid var(--bdr);border-radius:24px;padding:18px;margin-bottom:12px;}
+.month-card.current{border:2px solid var(--green);}
+.month-card.best{border-color:rgba(245,158,11,.55);}
+.mc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;}
+.mc-name{font-weight:600;font-size:.95rem;}
+.mc-sub{font-size:.7rem;color:var(--mu);margin-top:3px;}
+.mc-total{font-family:'DM Mono',monospace;font-size:1.3rem;font-weight:600;color:var(--green);text-align:right;}
+.mc-tag{display:inline-block;font-size:.58rem;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:6px;vertical-align:middle;}
+.mc-tag.now{background:rgba(16,185,129,.15);color:var(--green);}
+.mc-tag.top{background:rgba(245,158,11,.15);color:var(--ac2);}
+.mc-break{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.mc-break>div{background:var(--sur);border-radius:14px;padding:9px 6px;text-align:center;}
+.mc-break .bl{font-size:.58rem;color:var(--mu);margin-bottom:3px;}
+.mc-break .bn{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--tx);}
 </style>
 </head>
 <body>
@@ -133,6 +164,7 @@ input[type="date"]{color-scheme:dark;}
   <div class="tab-bar">
     <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
     <button class="tab-btn" data-tab="weekly">📊 Weekly</button>
+    <button class="tab-btn" data-tab="monthly">📅 Monthly</button>
     <button class="tab-btn" data-tab="attendance">📝 Mark</button>
     <button class="tab-btn" data-tab="history">📜 History</button>
     <button class="tab-btn" data-tab="settings">⚙️</button>
@@ -177,6 +209,10 @@ input[type="date"]{color-scheme:dark;}
       </div>
       <div id="week-report-content"><div style="text-align:center;color:var(--mu);padding:20px;">සතියක් තෝරන්න</div></div>
     </div>
+  </div>
+
+  <div class="tab-panel" id="tab-monthly">
+    <div id="monthly-content"><div style="text-align:center;color:var(--mu);padding:30px;">Loading...</div></div>
   </div>
 
   <div class="tab-panel" id="tab-attendance">
@@ -272,6 +308,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
     if (btn.dataset.tab === 'history') renderHistoryWithGroups();
     if (btn.dataset.tab === 'dashboard') renderDashboard();
+    if (btn.dataset.tab === 'monthly') renderMonthly();
   });
 });
 
@@ -346,6 +383,103 @@ document.getElementById('btn-save-rates').addEventListener('click', async () => 
   if (currentMonday) loadWeeklyReportForDate(currentMonday);
 });
 
+// ========== MONTHLY SUMMARY ==========
+// Weekly bonus (6+ worked days in a Mon-Sun week) is counted once,
+// in the month of the last worked day of that week.
+function buildMonthly(records) {
+  const months = {};
+  const weeks = {};
+  const get = k => months[k] || (months[k] = { base: 0, ot: 0, otHours: 0, bonus: 0, bonusCount: 0, days: 0, total: 0 });
+  for (const [date, rec] of Object.entries(records)) {
+    if (!rec || rec.type === 'off') continue;
+    const m = get(date.slice(0, 7));
+    m.base += rec.type === 'sunday' ? RATES.sunday : RATES.daily;
+    m.ot += (rec.ot || 0) * RATES.ot;
+    m.otHours += rec.ot || 0;
+    m.days++;
+    const wk = formatDateYMD(getMondayOfWeek(new Date(date + 'T00:00:00')));
+    (weeks[wk] = weeks[wk] || []).push(date);
+  }
+  for (const dates of Object.values(weeks)) {
+    if (dates.length >= 6) {
+      dates.sort();
+      const m = get(dates[dates.length - 1].slice(0, 7));
+      m.bonus += RATES.weekBonus;
+      m.bonusCount++;
+    }
+  }
+  for (const m of Object.values(months)) m.total = m.base + m.ot + m.bonus;
+  return months;
+}
+
+function shortMoney(v) {
+  if (v >= 10000) return Math.round(v / 1000) + 'k';
+  if (v >= 1000) return (v / 1000).toFixed(1) + 'k';
+  return String(v);
+}
+
+async function renderMonthly() {
+  const box = document.getElementById('monthly-content');
+  const records = await getAllRecords();
+  const months = buildMonthly(records);
+  const keys = Object.keys(months).sort();
+  if (!keys.length) {
+    box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--mu);">No records yet</div>';
+    return;
+  }
+  const nowKey = formatDateYMD(new Date()).slice(0, 7);
+  const nameOf = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  const shortOf = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleString('en-US', { month: 'short' });
+
+  // best + average (average ignores the unfinished current month when possible)
+  let bestKey = keys[0];
+  for (const k of keys) if (months[k].total > months[bestKey].total) bestKey = k;
+  const done = keys.filter(k => k !== nowKey);
+  const avgSet = done.length ? done : keys;
+  const avg = Math.round(avgSet.reduce((s, k) => s + months[k].total, 0) / avgSet.length);
+
+  // last 12 calendar months for the chart
+  const chart = [];
+  const now = new Date();
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    chart.push({ k, total: months[k] ? months[k].total : 0 });
+  }
+  const max = Math.max(...chart.map(c => c.total), 1);
+
+  const bars = chart.map(c => {
+    const h = c.total ? Math.max(6, Math.round(c.total / max * 85)) : 4;
+    const cls = c.total === 0 ? 'empty' : (c.k === nowKey ? 'current' : '');
+    return `<div class="bar-col"><div class="bar-area"><div class="bar ${cls}" style="height:${h}%">${c.total ? `<span class="bv">${shortMoney(c.total)}</span>` : ''}</div></div><div class="bar-lbl">${shortOf(c.k)}</div></div>`;
+  }).join('');
+
+  const cards = keys.slice().reverse().map(k => {
+    const m = months[k];
+    const tags = (k === nowKey ? '<span class="mc-tag now">● NOW</span>' : '') + (k === bestKey && keys.length > 1 ? '<span class="mc-tag top">🏆 BEST</span>' : '');
+    const cls = (k === nowKey ? ' current' : '') + (k === bestKey && keys.length > 1 && k !== nowKey ? ' best' : '');
+    return `<div class="month-card${cls}">
+      <div class="mc-top">
+        <div><div class="mc-name">${nameOf(k)}${tags}</div><div class="mc-sub">${m.days} days worked${m.otHours ? ` · ${m.otHours}h OT` : ''}</div></div>
+        <div class="mc-total">Rs.${m.total.toLocaleString()}</div>
+      </div>
+      <div class="mc-break">
+        <div><div class="bl">Base</div><div class="bn">Rs.${m.base.toLocaleString()}</div></div>
+        <div><div class="bl">Overtime</div><div class="bn">Rs.${m.ot.toLocaleString()}</div></div>
+        <div><div class="bl">Bonus${m.bonusCount ? ' ×' + m.bonusCount : ''}</div><div class="bn">Rs.${m.bonus.toLocaleString()}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = `
+    <div class="mini-stats">
+      <div class="mini-stat"><div class="ml">AVG / MONTH</div><div class="mv">Rs.${avg.toLocaleString()}</div><div class="ms">${done.length ? 'completed months' : 'this month so far'}</div></div>
+      <div class="mini-stat"><div class="ml">🏆 BEST MONTH</div><div class="mv">Rs.${months[bestKey].total.toLocaleString()}</div><div class="ms">${nameOf(bestKey)}</div></div>
+    </div>
+    <div class="chart-card"><div class="chart-title">LAST 12 MONTHS</div><div class="bar-chart">${bars}</div></div>
+    ${cards}`;
+}
+
 async function renderDashboard() {
   let records = await getAllRecords();
   let today = new Date();
@@ -377,19 +511,10 @@ async function renderDashboard() {
   }
   if (prevDays >= 6) prevTotal += RATES.weekBonus;
   let currentMonth = todayStr.slice(0,7);
-  let monthTotal = 0, monthDays = 0, monthWeeks = {};
-  for (let [date, rec] of Object.entries(records)) {
-    if (date.startsWith(currentMonth) && (rec.type === 'work' || rec.type === 'sunday')) {
-      monthTotal += calculateEarning(rec);
-      monthDays++;
-      let weekStart = formatDateYMD(getMondayOfWeek(new Date(date)));
-      monthWeeks[weekStart] = (monthWeeks[weekStart] || 0) + 1;
-    }
-  }
-  let monthBonusCount = 0;
-  for (let days of Object.values(monthWeeks)) if (days >= 6) { monthTotal += RATES.weekBonus; monthBonusCount++; }
-  let allTotal = 0;
-  for (let rec of Object.values(records)) allTotal += calculateEarning(rec);
+  const monthlyAll = buildMonthly(records);
+  const cm = monthlyAll[currentMonth] || { total: 0, days: 0, bonusCount: 0 };
+  let monthTotal = cm.total, monthDays = cm.days, monthBonusCount = cm.bonusCount;
+  let allTotal = Object.values(monthlyAll).reduce((sum, m) => sum + m.total, 0);
   let streak = 0, check = new Date(today);
   while (true) {
     let key = formatDateYMD(check);
