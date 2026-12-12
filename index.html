@@ -2,253 +2,319 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
-<title>Salary Tracker | PWA App</title>
-
-<!-- PWA Required Meta Tags -->
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#6366f1">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Salary Tracker">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-
-<!-- Fonts -->
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salary Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Noto+Sans+Sinhala:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#05070c;--sur:#0a0f16;--card:#0f1622;--bdr:#1e293b;
-  --ac:#6366f1;--ac2:#f59e0b;--green:#10b981;--red:#f43f5e;
-  --purple:#a855f7;--tx:#f1f5f9;--mu:#6b7280;--sm:#94a3b8;
+  --bg:#07090f;--sur:#0d1117;--card:#111827;--bdr:#1f2937;
+  --ac:#6366f1;--ac2:#f59e0b;--green:#22c55e;--red:#ef4444;
+  --tx:#f1f5f9;--mu:#6b7280;--sm:#9ca3af;
+  --glow:rgba(99,102,241,.15);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
-body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;min-height:100vh;font-size:15px;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--tx);font-family:'DM Sans',sans-serif;min-height:100vh;font-size:15px;}
 
-#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;z-index:1;}
-.login-box{background:rgba(15,22,34,.95);backdrop-filter:blur(8px);border:1px solid rgba(99,102,241,.4);border-radius:40px;padding:44px 40px;width:100%;max-width:400px;}
-.login-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--ac),#8b5cf6);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;margin:0 auto 16px;}
+/* mesh background */
+body::before{content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 10% 0%,rgba(99,102,241,.07),transparent 60%),
+    radial-gradient(ellipse 50% 50% at 90% 100%,rgba(34,197,94,.05),transparent 60%);
+  pointer-events:none;z-index:0;}
+
+/* ── LOGIN ── */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;position:relative;z-index:1;}
+.login-box{background:var(--card);border:1px solid var(--bdr);border-radius:24px;padding:44px 40px;width:100%;max-width:400px;box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03);}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--ac),#8b5cf6);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 16px;box-shadow:0 8px 32px rgba(99,102,241,.3);}
+.login-logo h1{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;}
+.login-logo p{font-size:.82rem;color:var(--mu);margin-top:5px;font-family:'Noto Sans Sinhala',sans-serif;}
 .field{margin-bottom:16px;}
-.field input{width:100%;background:var(--sur);border:1.5px solid var(--bdr);border-radius:14px;padding:13px 16px;color:var(--tx);}
-.btn-primary{width:100%;background:linear-gradient(135deg,var(--ac),#8b5cf6);color:#fff;font-weight:600;padding:14px;border:none;border-radius:14px;cursor:pointer;}
-.login-err{color:var(--red);font-size:.8rem;text-align:center;margin-top:10px;}
+.field label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--sm);margin-bottom:7px;}
+.field input{width:100%;background:var(--sur);border:1.5px solid var(--bdr);border-radius:12px;padding:13px 16px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:.92rem;outline:none;transition:border-color .2s,box-shadow .2s;}
+.field input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(99,102,241,.12);}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--ac),#8b5cf6);color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.95rem;padding:14px;border:none;border-radius:12px;cursor:pointer;margin-top:4px;transition:opacity .2s,transform .1s;letter-spacing:.01em;}
+.btn-primary:hover{opacity:.9;} .btn-primary:active{transform:scale(.98);}
+.login-err{color:var(--red);font-size:.8rem;text-align:center;margin-top:10px;min-height:18px;}
 
-#app{display:none;max-width:560px;margin:0 auto;padding-bottom:20px;}
-.app-header{position:sticky;top:0;background:rgba(7,9,15,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:60px;z-index:100;}
-.logout-btn{background:none;border:1px solid var(--bdr);color:var(--mu);padding:6px 14px;border-radius:10px;cursor:pointer;}
-.install-banner{background:linear-gradient(135deg,var(--ac),#8b5cf6);margin:10px 16px;padding:12px 16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;display:none;}
-.install-banner button{background:#fff;color:var(--ac);border:none;padding:8px 20px;border-radius:12px;font-weight:600;cursor:pointer;}
-.install-banner span{font-size:.8rem;}
+/* ── APP ── */
+#app{display:none;position:relative;z-index:1;min-height:100vh;max-width:520px;margin:0 auto;}
 
-.tab-bar{display:flex;padding:0 16px;border-bottom:1px solid var(--bdr);gap:4px;overflow-x:auto;background:var(--bg);}
-.tab-btn{background:none;border:none;color:var(--mu);font-size:.8rem;font-weight:500;padding:14px 18px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;}
-.tab-btn.active{color:var(--ac);border-bottom-color:var(--ac);}
-.tab-panel{display:none;padding:20px;}
-.tab-panel.active{display:block;}
+/* HEADER */
+.app-header{position:sticky;top:0;z-index:100;background:rgba(7,9,15,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);padding:0 20px;display:flex;align-items:center;justify-content:space-between;height:58px;}
+.hlogo{display:flex;align-items:center;gap:10px;}
+.hlogo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--ac),#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.9rem;}
+.hlogo span{font-weight:700;font-size:.95rem;letter-spacing:-.01em;}
+.logout-btn{background:none;border:1px solid var(--bdr);color:var(--mu);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.76rem;font-family:'DM Sans',sans-serif;font-weight:500;transition:all .2s;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
 
-.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
-.card{background:var(--card);border:1px solid var(--bdr);border-radius:24px;padding:16px 18px;position:relative;}
-.card-val{font-family:'DM Mono',monospace;font-size:1.2rem;font-weight:500;}
-.card-label{font-size:.65rem;font-weight:600;color:var(--mu);margin-bottom:8px;letter-spacing:.05em;}
+/* TABS */
+.tab-bar{display:flex;padding:0 16px;border-bottom:1px solid var(--bdr);gap:0;overflow-x:auto;}
+.tab-btn{background:none;border:none;color:var(--mu);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;padding:14px 16px;cursor:pointer;border-bottom:2px solid transparent;transition:all .18s;white-space:nowrap;flex-shrink:0;}
+.tab-btn.active{color:var(--ac);border-bottom-color:var(--ac);font-weight:600;}
+.tab-panel{display:none;padding:20px 20px 40px;}
+.tab-panel.active{display:block;animation:fadeUp .22s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:16px 18px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:50%;opacity:.06;transform:translate(20px,-20px);}
+.card.c-indigo::before{background:var(--ac);}
+.card.c-green::before{background:var(--green);}
+.card.c-amber::before{background:var(--ac2);}
+.card.c-purple::before{background:#a855f7;}
+.card-label{font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:8px;}
+.card-val{font-family:'DM Mono',monospace;font-size:1.18rem;font-weight:500;line-height:1;}
+.card-val.indigo{color:var(--ac);}
+.card-val.green{color:var(--green);}
+.card-val.amber{color:var(--ac2);}
+.card-val.purple{color:#a855f7;}
 .card-sub{font-size:.7rem;color:var(--mu);margin-top:5px;}
 
-.alltime-card{background:linear-gradient(135deg,var(--card),#0a0f16);border:2px solid var(--green);border-radius:24px;padding:20px;text-align:center;margin-bottom:20px;}
-.alltime-card .card-label{font-size:.7rem;color:var(--green);letter-spacing:.1em;}
-.alltime-card .card-val{font-size:2.2rem;font-weight:700;color:var(--green);}
+/* WIDE CARD */
+.card-wide{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:16px 18px;margin-bottom:10px;}
+.card-wide .card-label{margin-bottom:10px;}
+.progress-bar{height:6px;background:var(--bdr);border-radius:10px;overflow:hidden;margin-bottom:6px;}
+.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--ac),var(--green));transition:width .6s ease;}
+.progress-labels{display:flex;justify-content:space-between;font-size:.68rem;color:var(--mu);}
 
-.current-week-card{border:2px solid var(--purple);background:linear-gradient(135deg,rgba(168,85,247,.08),var(--card));position:relative;overflow:hidden;}
-.current-week-card::before{content:'';position:absolute;top:0;right:0;width:100px;height:100px;background:radial-gradient(circle,rgba(168,85,247,.12),transparent);border-radius:50%;transform:translate(40px,-40px);}
-.week-badge{position:absolute;top:12px;right:16px;background:var(--purple);color:#fff;font-size:.65rem;font-weight:700;padding:4px 12px;border-radius:20px;z-index:2;}
-.current-week-card .card-val{color:var(--purple);}
-
-.previous-week-card{border:1.5px solid rgba(107,114,128,.35);background:rgba(15,22,34,.7);}
-.previous-week-card .week-badge.previous{background:rgba(107,114,128,.25);color:var(--mu);position:absolute;top:12px;right:16px;font-size:.6rem;padding:4px 10px;border-radius:20px;}
-.previous-week-card .card-val{color:var(--mu);opacity:.7;}
-.cards-grid-single{display:block;width:100%;margin-bottom:16px;}
-
-.progress-bar{height:6px;background:var(--bdr);border-radius:10px;margin-bottom:6px;overflow:hidden;}
-.progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--ac),var(--green));width:0%;}
-.sec-lbl{font-size:.68rem;font-weight:600;color:var(--mu);margin:20px 0 10px;display:flex;align-items:center;gap:8px;}
+/* SECTION LABEL */
+.sec-lbl{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin:20px 0 10px;display:flex;align-items:center;gap:8px;}
 .sec-lbl::after{content:'';flex:1;height:1px;background:var(--bdr);}
 
-.form-card{background:var(--card);border:1px solid var(--bdr);border-radius:24px;padding:22px;}
-.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
-.fg label{font-size:.68rem;font-weight:600;color:var(--mu);display:block;margin-bottom:6px;}
-.fg input,.fg select{width:100%;background:var(--sur);border:1.5px solid var(--bdr);border-radius:14px;padding:12px 14px;color:var(--tx);}
-.btn-save{background:linear-gradient(135deg,var(--ac),#8b5cf6);color:#fff;font-weight:600;padding:12px;border:none;border-radius:14px;cursor:pointer;width:100%;}
+/* FORM CARD */
+.form-card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:20px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.fg label{display:block;font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);margin-bottom:6px;}
+.fg input,.fg select{width:100%;background:var(--sur);border:1.5px solid var(--bdr);border-radius:10px;padding:10px 13px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:.88rem;outline:none;transition:border-color .2s;}
+.fg input:focus,.fg select:focus{border-color:var(--ac);}
+.fg select option{background:var(--sur);}
+.ot-hint{font-size:.7rem;color:var(--mu);margin-top:4px;font-family:'DM Mono',monospace;}
+.btn-save{background:linear-gradient(135deg,var(--ac),#8b5cf6);color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:.88rem;padding:11px 24px;border:none;border-radius:10px;cursor:pointer;transition:opacity .2s;width:100%;margin-top:4px;}
+.btn-save:hover{opacity:.88;}
 
-.weekly-report-card{background:linear-gradient(135deg,#0f1622,#0a0f16);border:2px solid var(--ac);border-radius:24px;padding:20px;margin-bottom:20px;}
-.week-nav{display:flex;gap:10px;margin-bottom:20px;align-items:center;flex-wrap:wrap;}
-.week-nav button{background:var(--sur);border:1.5px solid var(--bdr);color:var(--tx);padding:10px 16px;border-radius:12px;cursor:pointer;font-size:.8rem;}
-.week-nav span{font-family:'DM Mono',monospace;font-size:.85rem;background:var(--sur);padding:8px 16px;border-radius:20px;}
-.download-btn{background:linear-gradient(135deg,var(--green),#16a34a);color:white;border:none;padding:10px 20px;border-radius:12px;cursor:pointer;font-size:.75rem;font-weight:600;}
-.download-btn:disabled{opacity:0.5;cursor:not-allowed;}
-.week-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
-.stat-box{text-align:center;padding:12px;background:var(--sur);border-radius:16px;}
-.stat-label{font-size:.65rem;color:var(--mu);}
-.stat-value{font-family:'DM Mono',monospace;font-size:1.3rem;font-weight:600;color:var(--green);}
-.week-breakdown{max-height:280px;overflow-y:auto;}
-.day-row{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--bdr);font-size:.8rem;}
-.day-row.highlight{background:rgba(99,102,241,.15);border-radius:12px;}
-.badge-bonus{background:rgba(245,158,11,.2);color:var(--ac2);padding:6px 12px;border-radius:20px;font-size:.7rem;text-align:center;margin-top:12px;}
+/* RANGE SECTION */
+.range-card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:20px;margin-bottom:12px;}
+.range-card h4{font-size:.8rem;font-weight:600;color:var(--sm);margin-bottom:14px;letter-spacing:.04em;}
+.range-preview{margin-top:14px;max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;}
+.range-day-item{display:flex;align-items:center;justify-content:space-between;font-size:.75rem;padding:6px 10px;border-radius:8px;background:var(--sur);}
+.range-day-item .rdi-date{color:var(--sm);font-family:'DM Mono',monospace;}
+.range-day-item .rdi-type{color:var(--ac2);}
+.range-count{font-size:.75rem;color:var(--mu);margin-top:8px;}
 
-.range-preview{max-height:180px;overflow-y:auto;}
-.range-day-item{display:flex;justify-content:space-between;padding:8px 12px;background:var(--sur);border-radius:12px;margin-bottom:4px;}
-.history-week-group{margin-bottom:20px;}
-.week-header{background:var(--sur);border-left:3px solid var(--ac);padding:10px 15px;margin:8px 0 6px;border-radius:12px;font-size:.75rem;font-weight:600;color:var(--ac);display:flex;justify-content:space-between;align-items:center;}
-.hist-table{width:100%;border-collapse:collapse;}
-.hist-table th,.hist-table td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--bdr);}
-.del-btn{background:none;border:none;color:var(--red);cursor:pointer;font-size:1rem;}
-#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1e2a1e;border:1px solid var(--green);color:var(--green);padding:10px 24px;border-radius:40px;opacity:0;transition:all .28s;z-index:999;pointer-events:none;white-space:nowrap;}
-#toast.show{opacity:1;}
-input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(0.8);cursor:pointer;}
-input[type="date"]{color-scheme:dark;}
+/* HISTORY */
+.filter-row{display:flex;gap:8px;align-items:center;margin-bottom:14px;}
+.filter-row select{background:var(--sur);border:1.5px solid var(--bdr);border-radius:9px;padding:7px 12px;color:var(--tx);font-family:'DM Sans',sans-serif;font-size:.8rem;outline:none;flex:1;}
+.hist-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+.hist-table th{text-align:left;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding:8px 10px;border-bottom:1px solid var(--bdr);}
+.hist-table td{padding:10px;border-bottom:1px solid rgba(31,41,55,.7);vertical-align:middle;}
+.hist-table tr:last-child td{border-bottom:none;}
+.hist-table tr:hover td{background:rgba(255,255,255,.015);}
+.date-cell{font-family:'DM Mono',monospace;font-size:.76rem;}
+.dow-pill{display:inline-block;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);color:var(--ac);font-size:.58rem;font-weight:600;letter-spacing:.05em;padding:1px 6px;border-radius:5px;margin-left:5px;}
+.earn-cell{font-family:'DM Mono',monospace;color:var(--green);font-weight:500;}
+.del-btn{background:none;border:none;color:var(--bdr);cursor:pointer;font-size:.8rem;padding:4px 7px;border-radius:6px;transition:all .18s;}
+.del-btn:hover{background:rgba(239,68,68,.1);color:var(--red);}
+.table-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--bdr);}
 
-/* ===== MONTHLY TAB ===== */
-.mini-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
-.mini-stat{background:var(--card);border:1px solid var(--bdr);border-radius:20px;padding:14px 16px;}
-.mini-stat .ml{font-size:.62rem;font-weight:600;color:var(--mu);letter-spacing:.05em;margin-bottom:6px;}
-.mini-stat .mv{font-family:'DM Mono',monospace;font-size:1.05rem;font-weight:500;color:var(--ac2);}
-.mini-stat .ms{font-size:.66rem;color:var(--mu);margin-top:4px;}
-.chart-card{background:var(--card);border:1px solid var(--bdr);border-radius:24px;padding:18px 14px 12px;margin-bottom:18px;}
-.chart-title{font-size:.68rem;font-weight:600;color:var(--mu);margin:0 4px 14px;letter-spacing:.05em;}
-.bar-chart{display:flex;gap:5px;align-items:flex-end;}
-.bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;}
-.bar-area{height:130px;width:100%;display:flex;align-items:flex-end;justify-content:center;}
-.bar{position:relative;width:100%;max-width:24px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--ac),#8b5cf6);min-height:4px;transition:height .5s ease;}
-.bar.current{background:linear-gradient(180deg,var(--green),#059669);}
-.bar.empty{background:var(--bdr);}
-.bar .bv{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:.55rem;color:var(--sm);font-family:'DM Mono',monospace;white-space:nowrap;}
-.bar-lbl{font-size:.58rem;color:var(--mu);margin-top:7px;}
-.month-card{background:var(--card);border:1px solid var(--bdr);border-radius:24px;padding:18px;margin-bottom:12px;}
-.month-card.current{border:2px solid var(--green);}
-.month-card.best{border-color:rgba(245,158,11,.55);}
-.mc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px;}
-.mc-name{font-weight:600;font-size:.95rem;}
-.mc-sub{font-size:.7rem;color:var(--mu);margin-top:3px;}
-.mc-total{font-family:'DM Mono',monospace;font-size:1.3rem;font-weight:600;color:var(--green);text-align:right;}
-.mc-tag{display:inline-block;font-size:.58rem;font-weight:700;padding:3px 9px;border-radius:20px;margin-left:6px;vertical-align:middle;}
-.mc-tag.now{background:rgba(16,185,129,.15);color:var(--green);}
-.mc-tag.top{background:rgba(245,158,11,.15);color:var(--ac2);}
-.mc-break{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-.mc-break>div{background:var(--sur);border-radius:14px;padding:9px 6px;text-align:center;}
-.mc-break .bl{font-size:.58rem;color:var(--mu);margin-bottom:3px;}
-.mc-break .bn{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--tx);}
+/* MONTH SUMMARY */
+.month-summary{background:linear-gradient(135deg,rgba(99,102,241,.08),rgba(139,92,246,.05));border:1px solid rgba(99,102,241,.18);border-radius:14px;padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+.ms-label{font-size:.72rem;color:var(--sm);}
+.ms-val{font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:500;color:var(--ac);}
+
+/* SETTINGS */
+.set-card{background:var(--card);border:1px solid var(--bdr);border-radius:16px;padding:20px;margin-bottom:12px;}
+.set-card h3{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin-bottom:16px;}
+.rate-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.rate-item label{display:block;font-size:.7rem;color:var(--mu);margin-bottom:5px;font-family:'Noto Sans Sinhala',sans-serif;font-size:.72rem;}
+.rate-item input{width:100%;background:var(--sur);border:1.5px solid var(--bdr);border-radius:10px;padding:10px 12px;color:var(--ac2);font-family:'DM Mono',monospace;font-size:.95rem;font-weight:500;outline:none;transition:border-color .2s;}
+.rate-item input:focus{border-color:var(--ac2);}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(12px);background:#1e2a1e;border:1px solid var(--green);color:var(--green);font-weight:600;font-size:.8rem;padding:10px 22px;border-radius:20px;opacity:0;transition:all .28s;z-index:999;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.err{background:#2a1e1e;border-color:var(--red);color:var(--red);}
 </style>
 </head>
 <body>
 
+<!-- LOGIN -->
 <div id="login-screen">
   <div class="login-box">
-    <div class="login-icon">💰</div>
-    <h2 style="text-align:center;margin-bottom:20px;">Salary Tracker</h2>
-    <div class="field"><label>Email</label><input type="email" id="em"></div>
-    <div class="field"><label>Password</label><input type="password" id="pw"></div>
+    <div class="login-logo">
+      <div class="login-icon">💰</div>
+      <h1>Salary Tracker</h1>
+      <p>ඔබේ ගිණුමට ලොගින් වන්න</p>
+    </div>
+    <div class="field"><label>Email</label><input type="email" id="em" placeholder="you@email.com"></div>
+    <div class="field"><label>Password</label><input type="password" id="pw" placeholder="••••••••"></div>
     <button class="btn-primary" id="btn-login">Login</button>
     <div class="login-err" id="login-err"></div>
   </div>
 </div>
 
+<!-- APP -->
 <div id="app">
   <header class="app-header">
-    <span style="font-weight:700;">💰 Salary Tracker</span>
+    <div class="hlogo">
+      <div class="hlogo-icon">💰</div>
+      <span>Salary Tracker</span>
+    </div>
     <button class="logout-btn" id="btn-logout">Logout</button>
   </header>
-  
-  <div id="install-banner" class="install-banner">
-    <span>📱 Install Salary Tracker App</span>
-    <button id="install-app-btn">Install</button>
-  </div>
-  
+
   <div class="tab-bar">
     <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
-    <button class="tab-btn" data-tab="weekly">📊 Weekly</button>
-    <button class="tab-btn" data-tab="monthly">📅 Monthly</button>
-    <button class="tab-btn" data-tab="attendance">📝 Mark</button>
-    <button class="tab-btn" data-tab="history">📜 History</button>
-    <button class="tab-btn" data-tab="settings">⚙️</button>
+    <button class="tab-btn" data-tab="attendance">Attendance</button>
+    <button class="tab-btn" data-tab="history">History</button>
+    <button class="tab-btn" data-tab="settings">Settings</button>
   </div>
 
+  <!-- DASHBOARD -->
   <div class="tab-panel active" id="tab-dashboard">
-    <div class="alltime-card">
-      <div class="card-label">💰 TOTAL EARNED (ALL TIME)</div>
-      <div class="card-val" id="card-total">—</div>
-    </div>
-    <div class="cards-grid-single">
-      <div class="card current-week-card">
-        <div class="week-badge">● CURRENT WEEK</div>
-        <div class="card-label">This Week (Mon → Sun)</div>
-        <div class="card-val" id="card-week" style="font-size:1.5rem;">—</div>
+    <div class="sec-lbl">Overview</div>
+    <div class="cards-grid">
+      <div class="card c-indigo">
+        <div class="card-label">Today</div>
+        <div class="card-val indigo" id="card-today">—</div>
+        <div class="card-sub" id="card-today-sub"></div>
+      </div>
+      <div class="card c-green">
+        <div class="card-label">This Week</div>
+        <div class="card-val green" id="card-week">—</div>
         <div class="card-sub" id="card-week-sub"></div>
       </div>
-    </div>
-    <div class="cards-grid-single">
-      <div class="card previous-week-card">
-        <div class="week-badge previous">◀ PREVIOUS WEEK</div>
-        <div class="card-label">Last Week (Mon → Sun)</div>
-        <div class="card-val" id="card-prev-week" style="font-size:1.2rem;">—</div>
-        <div class="card-sub" id="card-prev-week-sub"></div>
+      <div class="card c-amber">
+        <div class="card-label">This Month</div>
+        <div class="card-val amber" id="card-month">—</div>
+        <div class="card-sub" id="card-month-sub"></div>
+      </div>
+      <div class="card c-purple">
+        <div class="card-label">All Time</div>
+        <div class="card-val purple" id="card-total">—</div>
+        <div class="card-sub" id="card-total-sub"></div>
       </div>
     </div>
-    <div class="cards-grid">
-      <div class="card"><div class="card-label">Today</div><div class="card-val indigo" id="card-today">—</div><div class="card-sub" id="card-today-sub"></div></div>
-      <div class="card"><div class="card-label">This Month</div><div class="card-val amber" id="card-month">—</div><div class="card-sub" id="card-month-sub"></div></div>
-      <div class="card"><div class="card-label">Monthly Progress</div><div class="progress-bar"><div class="progress-fill" id="month-prog"></div></div><div class="card-sub"><span id="prog-done">0</span> / <span id="prog-goal">30</span> days</div></div>
-      <div class="card"><div class="card-label">🔥 Streak</div><div class="card-val indigo" id="card-streak">—</div><div class="card-sub">consecutive days</div></div>
-    </div>
-  </div>
 
-  <div class="tab-panel" id="tab-weekly">
-    <div class="weekly-report-card">
-      <div class="week-nav">
-        <button id="prev-week-btn">◀ පෙර</button>
-        <span id="current-week-label">--</span>
-        <button id="next-week-btn">ඊළඟ ▶</button>
-        <button id="download-pdf-btn" class="download-btn" style="margin-left:auto;">📄 Download PDF</button>
+    <!-- monthly progress -->
+    <div class="card-wide">
+      <div class="card-label">Monthly Work Days</div>
+      <div class="progress-bar"><div class="progress-fill" id="month-prog" style="width:0%"></div></div>
+      <div class="progress-labels"><span id="prog-done">0 days worked</span><span id="prog-goal">26 working days</span></div>
+    </div>
+
+    <!-- streak + bonus -->
+    <div class="cards-grid" style="margin-top:10px;">
+      <div class="card c-indigo">
+        <div class="card-label">Streak 🔥</div>
+        <div class="card-val indigo" id="card-streak">—</div>
+        <div class="card-sub">consecutive days</div>
       </div>
-      <div id="week-report-content"><div style="text-align:center;color:var(--mu);padding:20px;">සතියක් තෝරන්න</div></div>
+      <div class="card c-amber">
+        <div class="card-label">Week Bonus</div>
+        <div class="card-val amber" id="card-bonus">—</div>
+        <div class="card-sub">this month</div>
+      </div>
     </div>
   </div>
 
-  <div class="tab-panel" id="tab-monthly">
-    <div id="monthly-content"><div style="text-align:center;color:var(--mu);padding:30px;">Loading...</div></div>
-  </div>
-
+  <!-- ATTENDANCE -->
   <div class="tab-panel" id="tab-attendance">
+
+    <!-- single day -->
+    <div class="sec-lbl">Single Day</div>
     <div class="form-card">
-      <div class="frow"><div class="fg"><label>📅 Date</label><input type="date" id="att-date"></div><div class="fg"><label>📋 Type</label><select id="att-type"><option value="work">💼 Work Day</option><option value="sunday">☀️ Sunday</option><option value="off">😴 Off Day</option></select></div></div>
-      <div class="frow"><div class="fg"><label>⏱️ Overtime (hrs)</label><input type="number" id="att-ot" placeholder="0" min="0" step="0.5" value="0"></div><div class="fg"><button class="btn-save" id="btn-save-day">✓ Save Day</button></div></div>
+      <div class="frow">
+        <div class="fg"><label>Date</label><input type="date" id="att-date"></div>
+        <div class="fg"><label>Type</label>
+          <select id="att-type">
+            <option value="work">Work Day</option>
+            <option value="sunday">Sunday</option>
+            <option value="off">Off Day</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Overtime (hrs)</label>
+          <input type="number" id="att-ot" placeholder="0" min="0" step="0.5">
+          <div class="ot-hint" id="ot-hint">OT = Rs. 0</div>
+        </div>
+        <div class="fg" style="display:flex;align-items:flex-end;">
+          <button class="btn-save" id="btn-save-day">Save</button>
+        </div>
+      </div>
     </div>
-    <div class="sec-lbl">📆 Date Range</div>
-    <div class="form-card">
-      <div class="frow"><div class="fg"><label>From</label><input type="date" id="range-from"></div><div class="fg"><label>To</label><input type="date" id="range-to"></div></div>
-      <div class="frow"><div class="fg"><label>Day Type</label><select id="range-type"><option value="work">Work Days (skip Sun)</option><option value="all-work">All as Work</option><option value="sunday">All as Sunday</option><option value="off">All as Off</option></select></div><div class="fg"><label>OT per day</label><input type="number" id="range-ot" value="0" step="0.5"></div></div>
-      <button class="btn-save" id="btn-preview-range">👁️ Preview</button>
+
+    <!-- date range -->
+    <div class="sec-lbl">Date Range</div>
+    <div class="range-card">
+      <h4>දින පරාසයක් එකවර mark කරන්න</h4>
+      <div class="frow">
+        <div class="fg"><label>From</label><input type="date" id="range-from"></div>
+        <div class="fg"><label>To</label><input type="date" id="range-to"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Day Type</label>
+          <select id="range-type">
+            <option value="work">Work Days (skip Sun)</option>
+            <option value="all-work">All Days as Work</option>
+            <option value="sunday">All as Sunday</option>
+            <option value="off">Mark as Off</option>
+          </select>
+        </div>
+        <div class="fg"><label>OT per day (hrs)</label>
+          <input type="number" id="range-ot" placeholder="0" min="0" step="0.5">
+        </div>
+      </div>
+      <button class="btn-save" id="btn-preview-range">Preview</button>
       <div class="range-preview" id="range-preview"></div>
-      <button class="btn-save" id="btn-save-range" style="display:none;margin-top:12px;background:linear-gradient(135deg,var(--green),#16a34a);">💾 Save All</button>
+      <div class="range-count" id="range-count"></div>
+      <button class="btn-save" id="btn-save-range" style="display:none;margin-top:10px;background:linear-gradient(135deg,var(--green),#16a34a);">Save Range</button>
     </div>
   </div>
 
+  <!-- HISTORY -->
   <div class="tab-panel" id="tab-history">
-    <select id="hist-filter" style="width:100%;background:var(--sur);border:1.5px solid var(--bdr);border-radius:14px;padding:12px;margin-bottom:16px;"><option value="all">📅 All Time</option></select>
-    <div id="history-grouped-container"></div>
+    <div class="filter-row">
+      <select id="hist-filter"><option value="all">All Time</option></select>
+    </div>
+    <div id="month-summary-wrap"></div>
+    <div class="table-wrap">
+      <table class="hist-table">
+        <thead><tr><th>Date</th><th>Type</th><th>OT</th><th>Earned</th><th></th></tr></thead>
+        <tbody id="hist-body"></tbody>
+      </table>
+    </div>
   </div>
 
+  <!-- SETTINGS -->
   <div class="tab-panel" id="tab-settings">
-    <div class="form-card">
-      <div class="frow"><div class="fg"><label>Work Day (Rs)</label><input type="number" id="r-daily" value="1750"></div><div class="fg"><label>Sunday (Rs)</label><input type="number" id="r-sunday" value="1750"></div></div>
-      <div class="frow"><div class="fg"><label>OT (per hr)</label><input type="number" id="r-ot" value="218"></div><div class="fg"><label>Week Bonus</label><input type="number" id="r-bonus" value="600"></div></div>
-      <button class="btn-save" id="btn-save-rates">💾 Save Rates</button>
+    <div class="sec-lbl">Pay Rates</div>
+    <div class="set-card">
+      <h3>ගෙවීම් අනුපාත</h3>
+      <div class="rate-grid">
+        <div class="rate-item"><label>සාමාන්‍ය දවස් (Rs)</label><input type="number" id="r-daily" value="1750"></div>
+        <div class="rate-item"><label>ඉරිදා (Rs)</label><input type="number" id="r-sunday" value="1750"></div>
+        <div class="rate-item"><label>Overtime / පැයකට</label><input type="number" id="r-ot" value="218"></div>
+        <div class="rate-item"><label>සතිය Bonus (Rs)</label><input type="number" id="r-bonus" value="600"></div>
+      </div>
+      <button class="btn-save" id="btn-save-rates">Save Rates</button>
     </div>
   </div>
 </div>
+
 <div id="toast"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs, deleteDoc, writeBatch }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC7L_dB7gZWKk0EVE1xNs4egkxjwHFTLiE",
@@ -259,446 +325,277 @@ const firebaseConfig = {
   appId: "1:202519677110:web:d828b2e26b2063cac9fe17"
 };
 
-const app = initializeApp(firebaseConfig);
+const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
-let RATES = { daily: 1750, ot: 218, sunday: 1750, weekBonus: 600 };
+const db   = getFirestore(app);
+let RATES  = {daily:1750,ot:218,sunday:1750,weekBonus:600};
 
-function toast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'show';
-  setTimeout(() => t.className = '', 2500);
+// ── TOAST ──
+function toast(msg, err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(err?' err':'');
+  setTimeout(()=>t.className='',2500);
 }
 
-// ========== PWA INSTALL PROMPT (Real App Install) ==========
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('install-banner').style.display = 'flex';
-});
-
-document.getElementById('install-app-btn')?.addEventListener('click', async () => {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      console.log('App installed successfully');
-      document.getElementById('install-banner').style.display = 'none';
-    }
-    deferredPrompt = null;
-  }
-});
-
-// Service Worker Registration
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then(reg => {
-    console.log('Service Worker registered:', reg);
-  }).catch(err => {
-    console.log('Service Worker registration failed:', err);
-  });
-}
-
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+// ── TABS ──
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const tab=btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-    if (btn.dataset.tab === 'history') renderHistoryWithGroups();
-    if (btn.dataset.tab === 'dashboard') renderDashboard();
-    if (btn.dataset.tab === 'monthly') renderMonthly();
+    document.getElementById('tab-'+tab).classList.add('active');
+    if(tab==='history') renderHistory();
+    if(tab==='dashboard') renderDashboard();
   });
 });
 
-document.getElementById('btn-login').addEventListener('click', async () => {
-  try {
-    await signInWithEmailAndPassword(auth, document.getElementById('em').value, document.getElementById('pw').value);
-  } catch(e) {
-    document.getElementById('login-err').textContent = 'Wrong email/password';
-  }
+// ── AUTH ──
+['em','pw'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('btn-login').click(); });
 });
-document.getElementById('btn-logout').addEventListener('click', () => signOut(auth));
+document.getElementById('btn-login').addEventListener('click',async()=>{
+  const em=document.getElementById('em').value.trim();
+  const pw=document.getElementById('pw').value;
+  document.getElementById('login-err').textContent='';
+  try{ await signInWithEmailAndPassword(auth,em,pw); }
+  catch(e){ document.getElementById('login-err').textContent='Wrong email or password.'; }
+});
+document.getElementById('btn-logout').addEventListener('click',()=>signOut(auth));
 
-onAuthStateChanged(auth, user => {
-  if (user) {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-    loadRates();
-    renderDashboard();
-    document.getElementById('att-date').value = new Date().toISOString().slice(0,10);
-    loadWeeklyReportForDate(new Date());
+onAuthStateChanged(auth,user=>{
+  if(user){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
     populateMonthFilter();
+    loadRates().then(renderDashboard);
+    document.getElementById('att-date').value=new Date().toISOString().slice(0,10);
   } else {
-    document.getElementById('login-screen').style.display = 'flex';
-    document.getElementById('app').style.display = 'none';
+    document.getElementById('login-screen').style.display='flex';
+    document.getElementById('app').style.display='none';
   }
 });
 
-function formatDateYMD(date) {
-  let d = new Date(date);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+// ── RATES ──
+async function loadRates(){
+  try{ const s=await getDoc(doc(db,'settings','rates')); if(s.exists()) RATES={...RATES,...s.data()}; }catch(e){}
+  document.getElementById('r-daily').value =RATES.daily;
+  document.getElementById('r-ot').value    =RATES.ot;
+  document.getElementById('r-sunday').value=RATES.sunday;
+  document.getElementById('r-bonus').value =RATES.weekBonus;
 }
-function getMondayOfWeek(date) {
-  let d = new Date(date);
-  let day = d.getDay();
-  let diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  d.setHours(0,0,0,0);
-  return d;
-}
-function getWeekRangeStr(monday) {
-  let sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
-  return `${monday.toLocaleDateString('en-US',{month:'short',day:'numeric'})} - ${sunday.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
-}
-function calculateEarning(rec) {
-  if (!rec || rec.type === 'off') return 0;
-  let base = rec.type === 'sunday' ? RATES.sunday : RATES.daily;
-  return base + ((rec.ot || 0) * RATES.ot);
-}
-async function getAllRecords() {
-  let snap = await getDocs(collection(db, 'attendance'));
-  let map = {};
-  snap.forEach(d => map[d.id] = d.data());
-  return map;
-}
-async function loadRates() {
-  let s = await getDoc(doc(db, 'settings', 'rates'));
-  if (s.exists()) RATES = { ...RATES, ...s.data() };
-  document.getElementById('r-daily').value = RATES.daily;
-  document.getElementById('r-ot').value = RATES.ot;
-  document.getElementById('r-sunday').value = RATES.sunday;
-  document.getElementById('r-bonus').value = RATES.weekBonus;
-}
-document.getElementById('btn-save-rates').addEventListener('click', async () => {
-  RATES.daily = +document.getElementById('r-daily').value;
-  RATES.ot = +document.getElementById('r-ot').value;
-  RATES.sunday = +document.getElementById('r-sunday').value;
-  RATES.weekBonus = +document.getElementById('r-bonus').value;
-  await setDoc(doc(db, 'settings', 'rates'), RATES);
-  toast('Rates saved');
-  renderDashboard();
-  if (currentMonday) loadWeeklyReportForDate(currentMonday);
+document.getElementById('btn-save-rates').addEventListener('click',async()=>{
+  RATES.daily=+document.getElementById('r-daily').value;
+  RATES.ot=+document.getElementById('r-ot').value;
+  RATES.sunday=+document.getElementById('r-sunday').value;
+  RATES.weekBonus=+document.getElementById('r-bonus').value;
+  await setDoc(doc(db,'settings','rates'),RATES);
+  toast('Rates saved ✓'); renderDashboard();
 });
 
-// ========== MONTHLY SUMMARY ==========
-// Weekly bonus (6+ worked days in a Mon-Sun week) is counted once,
-// in the month of the last worked day of that week.
-function buildMonthly(records) {
-  const months = {};
-  const weeks = {};
-  const get = k => months[k] || (months[k] = { base: 0, ot: 0, otHours: 0, bonus: 0, bonusCount: 0, days: 0, total: 0 });
-  for (const [date, rec] of Object.entries(records)) {
-    if (!rec || rec.type === 'off') continue;
-    const m = get(date.slice(0, 7));
-    m.base += rec.type === 'sunday' ? RATES.sunday : RATES.daily;
-    m.ot += (rec.ot || 0) * RATES.ot;
-    m.otHours += rec.ot || 0;
-    m.days++;
-    const wk = formatDateYMD(getMondayOfWeek(new Date(date + 'T00:00:00')));
-    (weeks[wk] = weeks[wk] || []).push(date);
-  }
-  for (const dates of Object.values(weeks)) {
-    if (dates.length >= 6) {
-      dates.sort();
-      const m = get(dates[dates.length - 1].slice(0, 7));
-      m.bonus += RATES.weekBonus;
-      m.bonusCount++;
-    }
-  }
-  for (const m of Object.values(months)) m.total = m.base + m.ot + m.bonus;
-  return months;
-}
-
-function shortMoney(v) {
-  if (v >= 10000) return Math.round(v / 1000) + 'k';
-  if (v >= 1000) return (v / 1000).toFixed(1) + 'k';
-  return String(v);
-}
-
-async function renderMonthly() {
-  const box = document.getElementById('monthly-content');
-  const records = await getAllRecords();
-  const months = buildMonthly(records);
-  const keys = Object.keys(months).sort();
-  if (!keys.length) {
-    box.innerHTML = '<div style="text-align:center;padding:40px;color:var(--mu);">No records yet</div>';
-    return;
-  }
-  const nowKey = formatDateYMD(new Date()).slice(0, 7);
-  const nameOf = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
-  const shortOf = k => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleString('en-US', { month: 'short' });
-
-  // best + average (average ignores the unfinished current month when possible)
-  let bestKey = keys[0];
-  for (const k of keys) if (months[k].total > months[bestKey].total) bestKey = k;
-  const done = keys.filter(k => k !== nowKey);
-  const avgSet = done.length ? done : keys;
-  const avg = Math.round(avgSet.reduce((s, k) => s + months[k].total, 0) / avgSet.length);
-
-  // last 12 calendar months for the chart
-  const chart = [];
-  const now = new Date();
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-    chart.push({ k, total: months[k] ? months[k].total : 0 });
-  }
-  const max = Math.max(...chart.map(c => c.total), 1);
-
-  const bars = chart.map(c => {
-    const h = c.total ? Math.max(6, Math.round(c.total / max * 85)) : 4;
-    const cls = c.total === 0 ? 'empty' : (c.k === nowKey ? 'current' : '');
-    return `<div class="bar-col"><div class="bar-area"><div class="bar ${cls}" style="height:${h}%">${c.total ? `<span class="bv">${shortMoney(c.total)}</span>` : ''}</div></div><div class="bar-lbl">${shortOf(c.k)}</div></div>`;
-  }).join('');
-
-  const cards = keys.slice().reverse().map(k => {
-    const m = months[k];
-    const tags = (k === nowKey ? '<span class="mc-tag now">● NOW</span>' : '') + (k === bestKey && keys.length > 1 ? '<span class="mc-tag top">🏆 BEST</span>' : '');
-    const cls = (k === nowKey ? ' current' : '') + (k === bestKey && keys.length > 1 && k !== nowKey ? ' best' : '');
-    return `<div class="month-card${cls}">
-      <div class="mc-top">
-        <div><div class="mc-name">${nameOf(k)}${tags}</div><div class="mc-sub">${m.days} days worked${m.otHours ? ` · ${m.otHours}h OT` : ''}</div></div>
-        <div class="mc-total">Rs.${m.total.toLocaleString()}</div>
-      </div>
-      <div class="mc-break">
-        <div><div class="bl">Base</div><div class="bn">Rs.${m.base.toLocaleString()}</div></div>
-        <div><div class="bl">Overtime</div><div class="bn">Rs.${m.ot.toLocaleString()}</div></div>
-        <div><div class="bl">Bonus${m.bonusCount ? ' ×' + m.bonusCount : ''}</div><div class="bn">Rs.${m.bonus.toLocaleString()}</div></div>
-      </div>
-    </div>`;
-  }).join('');
-
-  box.innerHTML = `
-    <div class="mini-stats">
-      <div class="mini-stat"><div class="ml">AVG / MONTH</div><div class="mv">Rs.${avg.toLocaleString()}</div><div class="ms">${done.length ? 'completed months' : 'this month so far'}</div></div>
-      <div class="mini-stat"><div class="ml">🏆 BEST MONTH</div><div class="mv">Rs.${months[bestKey].total.toLocaleString()}</div><div class="ms">${nameOf(bestKey)}</div></div>
-    </div>
-    <div class="chart-card"><div class="chart-title">LAST 12 MONTHS</div><div class="bar-chart">${bars}</div></div>
-    ${cards}`;
-}
-
-async function renderDashboard() {
-  let records = await getAllRecords();
-  let today = new Date();
-  let todayStr = formatDateYMD(today);
-  let todayRec = records[todayStr];
-  let thisMonday = getMondayOfWeek(today);
-  let weekTotal = 0, weekDays = 0;
-  for (let i=0;i<7;i++) {
-    let d = new Date(thisMonday);
-    d.setDate(thisMonday.getDate()+i);
-    let key = formatDateYMD(d);
-    if (records[key] && records[key].type !== 'off') {
-      weekTotal += calculateEarning(records[key]);
-      weekDays++;
-    }
-  }
-  if (weekDays >= 6) weekTotal += RATES.weekBonus;
-  let prevMonday = new Date(thisMonday);
-  prevMonday.setDate(thisMonday.getDate()-7);
-  let prevTotal = 0, prevDays = 0;
-  for (let i=0;i<7;i++) {
-    let d = new Date(prevMonday);
-    d.setDate(prevMonday.getDate()+i);
-    let key = formatDateYMD(d);
-    if (records[key] && records[key].type !== 'off') {
-      prevTotal += calculateEarning(records[key]);
-      prevDays++;
-    }
-  }
-  if (prevDays >= 6) prevTotal += RATES.weekBonus;
-  let currentMonth = todayStr.slice(0,7);
-  const monthlyAll = buildMonthly(records);
-  const cm = monthlyAll[currentMonth] || { total: 0, days: 0, bonusCount: 0 };
-  let monthTotal = cm.total, monthDays = cm.days, monthBonusCount = cm.bonusCount;
-  let allTotal = Object.values(monthlyAll).reduce((sum, m) => sum + m.total, 0);
-  let streak = 0, check = new Date(today);
-  while (true) {
-    let key = formatDateYMD(check);
-    let rec = records[key];
-    if (rec && rec.type !== 'off') { streak++; check.setDate(check.getDate()-1); }
-    else break;
-  }
-  let daysInMonth = new Date(today.getFullYear(), today.getMonth()+1, 0).getDate();
-  let percent = Math.min(100, Math.round((monthDays/daysInMonth)*100));
-  document.getElementById('card-total').innerHTML = `Rs.${allTotal.toLocaleString()}`;
-  document.getElementById('card-week').innerHTML = `Rs.${weekTotal.toLocaleString()}`;
-  document.getElementById('card-week-sub').innerHTML = `${weekDays}/7 days${weekDays>=6?' +Bonus':''}`;
-  document.getElementById('card-prev-week').innerHTML = prevTotal>0?`Rs.${prevTotal.toLocaleString()}`:'—';
-  document.getElementById('card-prev-week-sub').innerHTML = prevDays>0?`${prevDays} days`:'No data';
-  document.getElementById('card-today').innerHTML = todayRec?(todayRec.type==='off'?'Off':`Rs.${calculateEarning(todayRec).toLocaleString()}`):'—';
-  document.getElementById('card-today-sub').innerHTML = todayRec?(todayRec.ot?`${todayRec.ot}h OT`:''):'Not marked';
-  document.getElementById('card-month').innerHTML = `Rs.${monthTotal.toLocaleString()}`;
-  document.getElementById('card-month-sub').innerHTML = `${monthDays} days (${monthBonusCount} bonuses)`;
-  document.getElementById('card-streak').innerHTML = streak;
-  document.getElementById('month-prog').style.width = percent+'%';
-  document.getElementById('prog-done').innerHTML = monthDays;
-  document.getElementById('prog-goal').innerHTML = daysInMonth;
-}
-
-let currentMonday = null, currentWeekData = null;
-async function loadWeeklyReportForDate(date) {
-  currentMonday = getMondayOfWeek(date);
-  let monday = new Date(currentMonday);
-  let sunday = new Date(monday);
-  sunday.setDate(monday.getDate()+6);
-  document.getElementById('current-week-label').innerHTML = getWeekRangeStr(monday);
-  let records = await getAllRecords();
-  let dayNames = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-  let dayDetails = [], weekTotal = 0, workDays = 0, totalOt = 0;
-  for (let i=0;i<7;i++) {
-    let d = new Date(monday);
-    d.setDate(monday.getDate()+i);
-    let dateStr = formatDateYMD(d);
-    let rec = records[dateStr];
-    let earned = 0, type = 'Not marked', ot = 0;
-    if (rec) {
-      ot = rec.ot || 0;
-      if (rec.type === 'work') { earned = RATES.daily + (ot*RATES.ot); type = 'Work'; workDays++; }
-      else if (rec.type === 'sunday') { earned = RATES.sunday + (ot*RATES.ot); type = 'Sunday'; workDays++; }
-      else { earned = 0; type = 'Off'; }
-      totalOt += ot; weekTotal += earned;
-    }
-    dayDetails.push({ dayName: dayNames[i], dateStr, type, ot, earned, isToday: dateStr === formatDateYMD(new Date()) });
-  }
-  let gotBonus = false;
-  if (workDays >= 6) { weekTotal += RATES.weekBonus; gotBonus = true; }
-  currentWeekData = { monday, dayDetails, weekTotal, workDays, totalOt, gotBonus };
-  let isWeekCompleted = new Date() > sunday;
-  let downloadBtn = document.getElementById('download-pdf-btn');
-  if (downloadBtn) { downloadBtn.disabled = !isWeekCompleted; }
-  document.getElementById('week-report-content').innerHTML = `
-    <div class="week-stats">
-      <div class="stat-box"><div class="stat-label">Total Salary</div><div class="stat-value">Rs. ${weekTotal.toLocaleString()}</div></div>
-      <div class="stat-box"><div class="stat-label">Work Days</div><div class="stat-value">${workDays}/7</div></div>
-      <div class="stat-box"><div class="stat-label">OT Hours</div><div class="stat-value">${totalOt}h</div></div>
-      <div class="stat-box"><div class="stat-label">Bonus</div><div class="stat-value">${gotBonus?`✓ Rs.${RATES.weekBonus}`:'—'}</div></div>
-    </div>
-    <div class="week-breakdown">${dayDetails.map(d => `<div class="day-row ${d.isToday?'highlight':''}"><div><strong>${d.dayName}</strong><br><span style="font-size:.7rem;color:var(--mu);">${d.dateStr}</span></div><div style="color:${d.type==='Work'?'var(--green)':d.type==='Sunday'?'var(--ac2)':'#6b7280'};">${d.type}${d.ot?` +${d.ot}h`:''}</div><div style="font-weight:600;color:var(--green);">${d.earned?`Rs.${d.earned.toLocaleString()}`:'—'}</div></div>`).join('')}</div>
-    ${!isWeekCompleted?'<div class="badge-bonus">📄 PDF available after week ends (Sunday)</div>':''}
-    ${gotBonus?'<div class="badge-bonus">🏆 Weekly Bonus added!</div>':''}
-  `;
-}
-
-document.getElementById('download-pdf-btn')?.addEventListener('click', async () => {
-  if (!currentWeekData) return;
-  let sunday = new Date(currentWeekData.monday);
-  sunday.setDate(currentWeekData.monday.getDate()+6);
-  if (new Date() <= sunday) { toast('Available only for completed weeks!', true); return; }
-  toast('Generating PDF...');
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-  let weekStartStr = currentWeekData.monday.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-  let weekEndStr = sunday.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
-  doc.setFontSize(18); doc.setTextColor(99,102,241); doc.text('SALARY PAY SHEET', 105, 20, { align: 'center' });
-  doc.setFontSize(12); doc.setTextColor(100,100,100); doc.text(`${weekStartStr} - ${weekEndStr}`, 105, 35, { align: 'center' });
-  let y = 55;
-  doc.setFillColor(240,240,250); doc.rect(15, y-5, 180, 8, 'F');
-  doc.setTextColor(50,50,80); doc.text('Day', 20, y); doc.text('Date', 60, y); doc.text('Type', 100, y); doc.text('OT', 130, y); doc.text('Amount', 160, y);
-  y += 10;
-  for (let day of currentWeekData.dayDetails) {
-    doc.text(day.dayName, 20, y); doc.text(day.dateStr, 60, y); doc.text(day.type, 100, y); doc.text(day.ot>0?day.ot.toString():'-', 130, y); doc.text(day.earned>0?day.earned.toLocaleString():'-', 160, y);
-    y += 7;
-    if (y > 270) { doc.addPage(); y = 20; }
-  }
-  y += 10; doc.line(15, y-3, 195, y-3);
-  doc.setFontSize(11); doc.setTextColor(80,80,120);
-  doc.text(`Work Days: ${currentWeekData.workDays}/7`, 20, y+5);
-  doc.text(`OT Hours: ${currentWeekData.totalOt} hrs`, 20, y+12);
-  doc.text(`Bonus: ${currentWeekData.gotBonus?`Rs.${RATES.weekBonus}`:'Not earned'}`, 20, y+19);
-  doc.setFontSize(14); doc.setTextColor(16,185,129);
-  doc.text(`TOTAL: Rs. ${currentWeekData.weekTotal.toLocaleString()}`, 105, y+30, { align: 'center' });
-  doc.save(`paysheet_${formatDateYMD(currentWeekData.monday)}.pdf`);
-  toast('PDF Downloaded!');
+// ── SINGLE DAY ──
+document.getElementById('att-ot').addEventListener('input',()=>{
+  const ot=parseFloat(document.getElementById('att-ot').value)||0;
+  document.getElementById('ot-hint').textContent='OT = Rs. '+(ot*RATES.ot).toLocaleString();
 });
-
-document.getElementById('prev-week-btn').addEventListener('click', () => { if(currentMonday){ let nd=new Date(currentMonday); nd.setDate(currentMonday.getDate()-7); loadWeeklyReportForDate(nd); } });
-document.getElementById('next-week-btn').addEventListener('click', () => { if(currentMonday){ let nd=new Date(currentMonday); nd.setDate(currentMonday.getDate()+7); loadWeeklyReportForDate(nd); } });
-document.getElementById('btn-save-day').addEventListener('click', async () => {
-  let date = document.getElementById('att-date').value, type = document.getElementById('att-type').value, ot = parseFloat(document.getElementById('att-ot').value)||0;
-  if(!date){ toast('Select date',true); return; }
+document.getElementById('btn-save-day').addEventListener('click',async()=>{
+  const date=document.getElementById('att-date').value;
+  if(!date){ toast('Select a date!',true); return; }
+  const type=document.getElementById('att-type').value;
+  const ot=parseFloat(document.getElementById('att-ot').value)||0;
   await setDoc(doc(db,'attendance',date),{type,ot});
-  toast('Saved ✓');
-  renderDashboard();
-  if(currentMonday) loadWeeklyReportForDate(currentMonday);
-  renderHistoryWithGroups();
+  toast('Saved ✓'); renderDashboard();
 });
 
-let previewDays = [];
-document.getElementById('btn-preview-range').addEventListener('click', () => {
-  let from = document.getElementById('range-from').value, to = document.getElementById('range-to').value;
-  if(!from||!to){ toast('Select dates',true); return; }
-  let rangeType = document.getElementById('range-type').value, ot = parseFloat(document.getElementById('range-ot').value)||0;
-  let dates = [], d = new Date(from);
-  while(d <= new Date(to)){ dates.push(formatDateYMD(d)); d.setDate(d.getDate()+1); }
-  previewDays = dates.map(date => { let dow = new Date(date).getDay(); let type = null;
-    if(rangeType === 'work') type = dow===0?null:'work';
-    else if(rangeType === 'all-work') type = 'work';
-    else if(rangeType === 'sunday') type = 'sunday';
-    else type = 'off';
-    return type ? {date,type,ot:type==='off'?0:ot} : null;
+// ── DATE RANGE ──
+const DAYS_LBL=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function getDatesInRange(from,to){
+  const dates=[]; const d=new Date(from);
+  while(d<=new Date(to)){ dates.push(new Date(d).toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
+  return dates;
+}
+
+function buildRangeDays(dates, rangeType, ot){
+  return dates.map(date=>{
+    const dow=new Date(date).getDay();
+    let type;
+    if(rangeType==='work')       type = dow===0?null:'work';  // skip Sundays
+    else if(rangeType==='all-work') type='work';
+    else if(rangeType==='sunday')   type='sunday';
+    else                            type='off';
+    return type ? {date, type, ot:type==='off'?0:ot} : null;
   }).filter(Boolean);
-  let tn={work:'Work',sunday:'Sunday',off:'Off'};
-  document.getElementById('range-preview').innerHTML = previewDays.map(p=>`<div class="range-day-item"><span>${p.date}</span><span>${tn[p.type]} ${p.ot?`+${p.ot}h`:''}</span></div>`).join('');
-  document.getElementById('btn-save-range').style.display = previewDays.length?'block':'none';
-});
-document.getElementById('btn-save-range').addEventListener('click', async () => {
-  if(!previewDays.length) return;
-  let batch = writeBatch(db);
-  previewDays.forEach(d=>batch.set(doc(db,'attendance',d.date),{type:d.type,ot:d.ot}));
-  await batch.commit();
-  toast(`${previewDays.length} days saved ✓`);
-  document.getElementById('range-preview').innerHTML = '';
-  document.getElementById('btn-save-range').style.display = 'none';
-  previewDays = [];
-  renderDashboard();
-  if(currentMonday) loadWeeklyReportForDate(currentMonday);
-  renderHistoryWithGroups();
+}
+
+let previewDays=[];
+
+document.getElementById('btn-preview-range').addEventListener('click',()=>{
+  const from=document.getElementById('range-from').value;
+  const to=document.getElementById('range-to').value;
+  if(!from||!to){ toast('Select from & to dates',true); return; }
+  if(from>to){ toast('From must be before To',true); return; }
+  const rangeType=document.getElementById('range-type').value;
+  const ot=parseFloat(document.getElementById('range-ot').value)||0;
+  const dates=getDatesInRange(from,to);
+  previewDays=buildRangeDays(dates,rangeType,ot);
+
+  const prev=document.getElementById('range-preview');
+  const types={work:'Work',sunday:'Sunday',off:'Off'};
+  prev.innerHTML=previewDays.map(d=>`
+    <div class="range-day-item">
+      <span class="rdi-date">${d.date} <span style="color:var(--mu);font-size:.65rem;">${DAYS_LBL[new Date(d.date).getDay()]}</span></span>
+      <span class="rdi-type">${types[d.type]}${d.ot?` +${d.ot}h OT`:''}</span>
+    </div>`).join('');
+  document.getElementById('range-count').textContent=previewDays.length+' days selected';
+  document.getElementById('btn-save-range').style.display=previewDays.length?'block':'none';
 });
 
-async function renderHistoryWithGroups() {
-  let records = await getAllRecords();
-  let filter = document.getElementById('hist-filter').value;
-  let filtered = {};
-  for(let [date,rec] of Object.entries(records)) if(filter==='all'||date.startsWith(filter)) filtered[date]=rec;
-  let sorted = Object.entries(filtered).sort((a,b)=>b[0].localeCompare(a[0]));
-  if(sorted.length===0){ document.getElementById('history-grouped-container').innerHTML='<div style="text-align:center;padding:40px;color:var(--mu);">No records</div>'; return; }
-  let weeksMap = new Map();
-  let dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  for(let [date,rec] of sorted){
-    let weekMonday = getMondayOfWeek(new Date(date));
-    let weekKey = formatDateYMD(weekMonday);
-    if(!weeksMap.has(weekKey)) weeksMap.set(weekKey,{monday:weekMonday,records:[]});
-    weeksMap.get(weekKey).records.push({date,rec});
-  }
-  let sortedWeeks = Array.from(weeksMap.keys()).sort((a,b)=>b.localeCompare(a));
-  let html = '';
-  for(let weekKey of sortedWeeks){
-    let weekData = weeksMap.get(weekKey);
-    let weekRange = getWeekRangeStr(weekData.monday);
-    let weekTotal = 0;
-    for(let item of weekData.records) weekTotal += calculateEarning(item.rec);
-    html += `<div class="history-week-group"><div class="week-header"><span>📅 ${weekRange}</span><span>💰 Rs.${weekTotal.toLocaleString()}</span></div><table class="hist-table"><tbody>`;
-    for(let item of weekData.records){
-      let earn = calculateEarning(item.rec);
-      let dayName = dayNames[new Date(item.date).getDay()];
-      html += `<tr><td style="font-family:monospace;">${item.date}</td><td style="font-size:.7rem;color:var(--sm);">${dayName}</td><td>${item.rec.type==='work'?'💼 Work':item.rec.type==='sunday'?'☀️ Sunday':'😴 Off'}</td><td>${item.rec.ot?item.rec.ot+'h':'-'}</td><td style="color:var(--green);">${earn?`Rs.${earn.toLocaleString()}`:'-'}</td><td><button class="del-btn" data-date="${item.date}">✕</button></td></tr>`;
-    }
-    html += `</tbody></table></div>`;
-  }
-  document.getElementById('history-grouped-container').innerHTML = html;
-  document.querySelectorAll('.del-btn').forEach(btn=>btn.addEventListener('click',async()=>{ if(confirm('Delete?')){ await deleteDoc(doc(db,'attendance',btn.dataset.date)); toast('Deleted'); renderDashboard(); renderHistoryWithGroups(); if(currentMonday) loadWeeklyReportForDate(currentMonday); } }));
+document.getElementById('btn-save-range').addEventListener('click',async()=>{
+  if(!previewDays.length) return;
+  const batch=writeBatch(db);
+  previewDays.forEach(d=> batch.set(doc(db,'attendance',d.date),{type:d.type,ot:d.ot}));
+  await batch.commit();
+  toast(previewDays.length+' days saved ✓');
+  document.getElementById('range-preview').innerHTML='';
+  document.getElementById('range-count').textContent='';
+  document.getElementById('btn-save-range').style.display='none';
+  previewDays=[];
+  renderDashboard();
+});
+
+// ── CALCULATIONS ──
+function calcDay(rec){ if(!rec||rec.type==='off') return 0; return (rec.type==='sunday'?RATES.sunday:RATES.daily)+(rec.ot||0)*RATES.ot; }
+function getMonday(ds){ const d=new Date(ds),dw=d.getDay(),diff=d.getDate()-dw+(dw===0?-6:1); return new Date(d.setDate(diff)).toISOString().slice(0,10); }
+
+function calcTotal(records){
+  const weeks={};
+  Object.entries(records).forEach(([date,rec])=>{
+    if(rec.type==='work'){ const dw=new Date(date).getDay(); if(dw>=1&&dw<=6){ const wk=getMonday(date); if(!weeks[wk]) weeks[wk]=new Set(); weeks[wk].add(date); } }
+  });
+  let total=0;
+  Object.values(records).forEach(rec=>total+=calcDay(rec));
+  let bonusCount=0;
+  Object.values(weeks).forEach(days=>{ if(days.size>=6){total+=RATES.weekBonus; bonusCount++;} });
+  return {total,bonusCount};
 }
+
+async function getAllAttendance(){
+  const snap=await getDocs(collection(db,'attendance')); const map={};
+  snap.forEach(d=>map[d.id]=d.data()); return map;
+}
+
+// ── DASHBOARD ──
+async function renderDashboard(){
+  const records=await getAllAttendance();
+  const today=new Date().toISOString().slice(0,10);
+  const tm=today.slice(0,7);
+
+  const {total:allTotal}=calcTotal(records);
+
+  const mRecs={}; Object.entries(records).forEach(([d,v])=>{ if(d.startsWith(tm)) mRecs[d]=v; });
+  const {total:monthTotal,bonusCount}=calcTotal(mRecs);
+  const workDays=Object.values(mRecs).filter(r=>r.type!=='off').length;
+
+  // week
+  const now=new Date(),dw=now.getDay();
+  const mon=new Date(now); mon.setDate(now.getDate()-(dw===0?6:dw-1));
+  const wRecs={};
+  for(let i=0;i<7;i++){ const d=new Date(mon); d.setDate(mon.getDate()+i); const k=d.toISOString().slice(0,10); if(records[k]) wRecs[k]=records[k]; }
+  const {total:weekTotal}=calcTotal(wRecs);
+  const weekDays=Object.values(wRecs).filter(r=>r&&r.type!=='off').length;
+
+  // today
+  const todayRec=records[today];
+  const todayEarn=calcDay(todayRec);
+  const todayStr=!todayRec?'Not marked':todayRec.type==='off'?'Off day':'Rs.'+todayEarn.toLocaleString();
+  const todaySub=!todayRec?'tap Attendance to log':todayRec.ot?`+${todayRec.ot}h OT`:'Regular day';
+
+  // streak
+  let streak=0; const sd=new Date(today);
+  while(true){ const k=sd.toISOString().slice(0,10); const r=records[k]; if(r&&r.type!=='off'){streak++;sd.setDate(sd.getDate()-1);}else break; }
+
+  // working days in month (estimate ~26)
+  const daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  const sundays=[...Array(daysInMonth)].filter((_,i)=>new Date(tm+'-'+(String(i+1).padStart(2,'0'))).getDay()===0).length;
+  const totalWorkDays=daysInMonth-sundays;
+
+  document.getElementById('card-today').textContent=todayStr;
+  document.getElementById('card-today-sub').textContent=todaySub;
+  document.getElementById('card-week').textContent='Rs.'+weekTotal.toLocaleString();
+  document.getElementById('card-week-sub').textContent=weekDays+' days this week';
+  document.getElementById('card-month').textContent='Rs.'+monthTotal.toLocaleString();
+  document.getElementById('card-month-sub').textContent=workDays+' days worked';
+  document.getElementById('card-total').textContent='Rs.'+allTotal.toLocaleString();
+  document.getElementById('card-total-sub').textContent='all time earnings';
+  document.getElementById('card-streak').textContent=streak;
+  document.getElementById('card-bonus').textContent=bonusCount>0?'Rs.'+(bonusCount*RATES.weekBonus).toLocaleString():'Rs.0';
+
+  const pct=Math.min(100,Math.round(workDays/totalWorkDays*100));
+  document.getElementById('month-prog').style.width=pct+'%';
+  document.getElementById('prog-done').textContent=workDays+' days worked';
+  document.getElementById('prog-goal').textContent=totalWorkDays+' working days';
+
+  // pre-fill form
+  if(todayRec){ document.getElementById('att-type').value=todayRec.type; document.getElementById('att-ot').value=todayRec.ot||0; }
+}
+
+// ── HISTORY ──
 function populateMonthFilter(){
-  let sel = document.getElementById('hist-filter');
-  let now = new Date();
-  sel.innerHTML = '<option value="all">📅 All Time</option>';
-  for(let i=0;i<13;i++){ let d=new Date(now.getFullYear(),now.getMonth()-i,1); let opt=document.createElement('option'); opt.value=d.toISOString().slice(0,7); opt.textContent=d.toLocaleString('default',{month:'long',year:'numeric'}); sel.appendChild(opt); }
+  const sel=document.getElementById('hist-filter'); const now=new Date();
+  for(let i=0;i<13;i++){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const val=d.toISOString().slice(0,7);
+    const lbl=d.toLocaleString('default',{month:'long',year:'numeric'});
+    const opt=document.createElement('option'); opt.value=val; opt.textContent=lbl; sel.appendChild(opt);
+  }
 }
-document.getElementById('hist-filter').addEventListener('change', renderHistoryWithGroups);
+document.getElementById('hist-filter').addEventListener('change',renderHistory);
+
+async function renderHistory(){
+  const records=await getAllAttendance();
+  const f=document.getElementById('hist-filter').value;
+  const filtered={}; Object.entries(records).forEach(([d,v])=>{ if(f==='all'||d.startsWith(f)) filtered[d]=v; });
+  const sorted=Object.entries(filtered).sort((a,b)=>b[0].localeCompare(a[0]));
+  const tbody=document.getElementById('hist-body');
+
+  // month summary
+  if(f!=='all'){
+    const {total,bonusCount}=calcTotal(filtered);
+    const wDays=Object.values(filtered).filter(r=>r.type!=='off').length;
+    document.getElementById('month-summary-wrap').innerHTML=`
+      <div class="month-summary">
+        <div><div class="ms-label">Total Earned</div><div class="ms-val">Rs. ${total.toLocaleString()}</div></div>
+        <div style="text-align:center"><div class="ms-label">Work Days</div><div class="ms-val" style="color:var(--green)">${wDays}</div></div>
+        <div style="text-align:right"><div class="ms-label">Week Bonus</div><div class="ms-val" style="color:var(--ac2)">${bonusCount}× Rs.${RATES.weekBonus}</div></div>
+      </div>`;
+  } else { document.getElementById('month-summary-wrap').innerHTML=''; }
+
+  if(!sorted.length){ tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:24px;font-size:.82rem;">No records yet</td></tr>`; return; }
+
+  const types={work:'Work',sunday:'Sunday',off:'Off'};
+  const tcolors={work:'var(--green)',sunday:'var(--ac2)',off:'var(--mu)'};
+
+  tbody.innerHTML=sorted.map(([date,rec])=>{
+    const dow=new Date(date).getDay();
+    const earn=calcDay(rec);
+    return `<tr>
+      <td><span class="date-cell">${date}</span><span class="dow-pill">${DAYS_LBL[dow]}</span></td>
+      <td><span style="color:${tcolors[rec.type]||'var(--tx)'};font-size:.8rem;">${types[rec.type]||rec.type}</span></td>
+      <td style="color:var(--sm);font-family:'DM Mono',monospace;">${rec.ot?rec.ot+'h':'-'}</td>
+      <td class="earn-cell">${earn>0?'Rs.'+earn.toLocaleString():'-'}</td>
+      <td><button class="del-btn" data-date="${date}">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click',async()=>{
+      if(!confirm('Delete '+btn.dataset.date+'?')) return;
+      await deleteDoc(doc(db,'attendance',btn.dataset.date));
+      toast('Deleted'); renderDashboard(); renderHistory();
+    });
+  });
+}
 </script>
 </body>
 </html>
